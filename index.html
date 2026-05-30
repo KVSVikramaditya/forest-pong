@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FOREST PONG // Organic 2-Player Duel</title>
+  <meta name="description" content="A premium, organic two-player Ping Pong game with scalable levels, speed boosts, drifting firefly particles, and synthesized wooden sounds.">
+  
+  <!-- Premium tech-nature typography: Outfit for elegant flow, Rajdhani for readable UI -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;800;900&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
+  
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <!-- Ambient organic nature background elements -->
+  <div class="forest-canopy"></div>
+  <div class="forest-mist"></div>
+  <div class="vignette"></div>
+
+  <!-- Primary Game Container -->
+  <div id="game-container">
+    
+    <!-- Top Utility Bar (Mute, Pause, Level Indicator) -->
+    <div id="top-bar">
+      <div class="level-indicator">
+        <span class="label">GROWTH</span>
+        <span id="hud-level-val">1</span>
+      </div>
+      <div class="speed-indicator">
+        <span class="label">SPEED</span>
+        <span id="hud-speed-val">1.0x</span>
+      </div>
+      <div id="controls-top">
+        <button id="mute-btn" class="cyber-btn-mini" aria-label="Toggle Sound" title="Toggle Sound">
+          <svg id="speaker-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07" class="sound-waves"></path>
+          </svg>
+        </button>
+        <button id="pause-btn" class="cyber-btn-mini" aria-label="Pause Game" title="Pause Game">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="4" x2="18" y2="20"></line>
+            <line x1="6" y1="4" x2="6" y2="20"></line>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Active Scoreboard HUD -->
+    <div id="score-hud">
+      <div class="score-card player-one">
+        <span class="score-name">FOREST MOSS</span>
+        <span id="p1-score" class="score-number">0</span>
+      </div>
+      <div class="score-divider">:</div>
+      <div class="score-card player-two">
+        <span class="score-name">AUTUMN MAPLE</span>
+        <span id="p2-score" class="score-number">0</span>
+      </div>
+    </div>
+
+    <!-- Action Canvas Outer wrapper for screen shake effect -->
+    <div id="canvas-shake-wrapper">
+      <canvas id="game-canvas" width="960" height="540"></canvas>
+    </div>
+
+    <!-- Rally Message Overlay -->
+    <div id="rally-hud">
+      <span class="label">RALLY</span>
+      <span id="rally-count">0</span>
+    </div>
+
+    <!-- Speed Up Flash Message -->
+    <div id="speed-up-banner" class="hidden">GROWTH LEAP!</div>
+
+    <!-- OVERLAY SCREENS -->
+    
+    <!-- 1. Start Menu Overlay -->
+    <div id="start-menu" class="overlay-screen active">
+      <div class="cyber-panel">
+        <h1 class="game-title">FOREST<span class="leaf-moss">P</span><span class="leaf-maple">O</span>NG</h1>
+        <p class="game-subtitle">ORGANIC 2-PLAYER DUEL</p>
+
+        <!-- Growth Preset Selection -->
+        <div class="level-selection">
+          <label class="section-label">SELECT STARTING STAGE</label>
+          <div class="level-buttons">
+            <button class="level-btn active" data-level="1">
+              <span class="level-num">1</span>
+              <span class="level-name">SEEDLING</span>
+            </button>
+            <button class="level-btn" data-level="2">
+              <span class="level-num">2</span>
+              <span class="level-name">SAPLING</span>
+            </button>
+            <button class="level-btn" data-level="3">
+              <span class="level-num">3</span>
+              <span class="level-name">TIMBER</span>
+            </button>
+            <button class="level-btn" data-level="4">
+              <span class="level-num">4</span>
+              <span class="level-name">REDWOOD</span>
+            </button>
+            <button class="level-btn" data-level="5">
+              <span class="level-num">5</span>
+              <span class="level-name">OVERGROWTH</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Controls Guide -->
+        <div class="controls-guide">
+          <div class="control-box p1-controls">
+            <div class="player-label p1-color">PLAYER 1 (MOSS)</div>
+            <div class="key-keys">
+              <kbd>W</kbd>
+              <kbd>S</kbd>
+            </div>
+            <div class="key-desc">GROW UP / DOWN</div>
+          </div>
+          <div class="control-box p2-controls">
+            <div class="player-label p2-color">PLAYER 2 (MAPLE)</div>
+            <div class="key-keys">
+              <kbd>▲</kbd>
+              <kbd>▼</kbd>
+            </div>
+            <div class="key-desc">GROW UP / DOWN</div>
+          </div>
+        </div>
+
+        <!-- Play Trigger -->
+        <button id="start-match-btn" class="cyber-btn-glow">INITIATE MATCH</button>
+      </div>
+    </div>
+
+    <!-- 2. Pause Menu Overlay -->
+    <div id="pause-menu" class="overlay-screen hidden">
+      <div class="cyber-panel tiny">
+        <h2 class="menu-title">GLADE PAUSED</h2>
+        <div class="menu-actions">
+          <button id="resume-btn" class="cyber-btn">RESUME SYSTEM</button>
+          <button id="restart-btn" class="cyber-btn">REPLANT FIELD</button>
+          <button id="quit-btn" class="cyber-btn outline">QUIT TO MENU</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 3. Game Over Screen Overlay -->
+    <div id="game-over-menu" class="overlay-screen hidden">
+      <div class="cyber-panel">
+        <div class="victory-header">
+          <div class="decor-line"></div>
+          <h2 id="winner-declaration" class="winner-glow">FOREST MOSS WINS</h2>
+          <div class="decor-line"></div>
+        </div>
+        <p class="game-subtitle">GLADE SECURED // CONGRATULATIONS</p>
+
+        <!-- Stats readout -->
+        <div class="stats-readout">
+          <div class="stat-item">
+            <span class="stat-label">FINAL SCORE</span>
+            <span id="stat-score" class="stat-value">10 - 8</span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-label">MAX RALLY</span>
+            <span id="stat-max-rally" class="stat-value">14 HITS</span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-label">MAX SPEED</span>
+            <span id="stat-max-speed" class="stat-value">2.4x</span>
+          </div>
+        </div>
+
+        <button id="rematch-btn" class="cyber-btn-glow">REPLANT FIELD</button>
+      </div>
+    </div>
+
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
