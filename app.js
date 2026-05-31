@@ -113,6 +113,17 @@ class SoundEngine {
       }, idx * 120);
     });
   }
+
+  playBalloonPop() {
+    // Balloon pop sound: rapid frequency drop with a noise-like decay, very satisfying
+    // 1. Deep round air release thud
+    this.playTone(280, 50, 'triangle', 0.18, 0.4, 0.0001, 'exponential');
+    
+    // 2. High-pitch friction snap of the latex tearing
+    setTimeout(() => {
+      this.playTone(1100, 150, 'sine', 0.08, 0.22, 0.0001, 'exponential');
+    }, 10);
+  }
 }
 
 const sounds = new SoundEngine();
@@ -769,13 +780,7 @@ function update(dt) {
     if (state.p2Score >= state.winScore) {
       endMatch(false);
     } else {
-      state.rallyCount = 0;
-      document.getElementById('rally-count').innerText = 0;
-      state.currentLevel = state.startLevel;
-      document.getElementById('hud-level-val').innerText = state.currentLevel;
-      p1.setSize(LEVEL_SPEEDS[state.currentLevel].p1Height);
-      p2.setSize(LEVEL_SPEEDS[state.currentLevel].p2Height);
-      ball.reset(true); 
+      handlePostScore(false);
     }
   } else if (ball.x + ball.radius > CANVAS_WIDTH) {
     // Player 1 Scores!
@@ -788,15 +793,86 @@ function update(dt) {
     if (state.p1Score >= state.winScore) {
       endMatch(true);
     } else {
-      state.rallyCount = 0;
-      document.getElementById('rally-count').innerText = 0;
-      state.currentLevel = state.startLevel;
-      document.getElementById('hud-level-val').innerText = state.currentLevel;
-      p1.setSize(LEVEL_SPEEDS[state.currentLevel].p1Height);
-      p2.setSize(LEVEL_SPEEDS[state.currentLevel].p2Height);
-      ball.reset(false);
+      handlePostScore(true);
     }
   }
+}
+
+function handlePostScore(p1Scored) {
+  state.rallyCount = 0;
+  document.getElementById('rally-count').innerText = 0;
+  state.currentLevel = state.startLevel;
+  document.getElementById('hud-level-val').innerText = state.currentLevel;
+  p1.setSize(LEVEL_SPEEDS[state.currentLevel].p1Height);
+  p2.setSize(LEVEL_SPEEDS[state.currentLevel].p2Height);
+
+  // Check if either player reached exactly score 5
+  const isScoreFive = (p1Scored && state.p1Score === 5) || (!p1Scored && state.p2Score === 5);
+
+  if (isScoreFive) {
+    triggerBalloonCelebration(p1Scored);
+  } else {
+    ball.reset(!p1Scored); // normal serve to opposing player
+  }
+}
+
+function triggerBalloonCelebration(p1Scored) {
+  // 1. Freeze the ball in the center to focus attention on the balloon pop
+  ball.x = CANVAS_WIDTH / 2;
+  ball.y = CANVAS_HEIGHT / 2;
+  ball.vx = 0;
+  ball.vy = 0;
+  ball.history = [];
+
+  // 2. Spawn the balloon HTML structure inside #balloon-layer
+  const layer = document.getElementById('balloon-layer');
+  if (!layer) return;
+
+  const container = document.createElement('div');
+  container.className = `balloon-container ${p1Scored ? 'p1-balloon' : 'p2-balloon'}`;
+  
+  // Custom positioning: spawn it on the side of the scoring player
+  container.style.left = p1Scored ? '30%' : '70%';
+
+  container.innerHTML = `
+    <div class="balloon">
+      <span class="balloon-number">5</span>
+      <div class="balloon-knot"></div>
+    </div>
+    <div class="balloon-string"></div>
+  `;
+
+  layer.appendChild(container);
+
+  // 3. POP EVENT: timed to trigger exactly when the CSS swell keyframe completes (1.4s)
+  setTimeout(() => {
+    // Play satisfying synthetic audio pop
+    sounds.playBalloonPop();
+
+    // Spawn organic visual effects: Y is aligned to center of balloon hover (approx 165px from top)
+    const popX = p1Scored ? CANVAS_WIDTH * 0.3 : CANVAS_WIDTH * 0.7;
+    const popY = 165;
+
+    // Shower the canvas with a huge blast of slow-drifting fireflies
+    spawnFireflyParticles(popX, popY, p1Scored ? COLOR_MOSS : COLOR_MAPLE, 45);
+
+    // Create and append pop ring element to trigger the CSS expanding ring animation
+    const ring = document.createElement('div');
+    ring.className = 'pop-ring';
+    container.appendChild(ring);
+
+    // High intensity screen shake to emphasize physical pop impact
+    triggerScreenShake(12, 22);
+  }, 1400);
+
+  // 4. RESUMPTION EVENT: timed to cleanly clear elements and resume play (1.8s)
+  setTimeout(() => {
+    // Remove balloon overlays from the DOM
+    container.remove();
+
+    // Resume the game, serving the ball to the opponent
+    ball.reset(!p1Scored);
+  }, 1800);
 }
 
 function render() {
